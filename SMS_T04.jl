@@ -39,7 +39,7 @@ md"""
     - The uniform distribution on an interval ``(a, b)`` has the density ``1/(b - a)``.
     - For independent random variables ``X`` and ``Y`` and a constant ``c``: ``\mathrm{Var}[X + Y] = \mathrm{Var}[X] + \mathrm{Var}[Y]`` and ``\mathrm{Var}[cX] = c^2\,\mathrm{Var}[X]``.
 
-Colours in formulas and figures: ``\textcolor{#EE7733}{\text{orange}}`` for quantities computed from random samples, which is different everytime you run; ``\textcolor{#4477AA}{\text{blue}}`` for exact quantities; ``\textcolor{#AA3377}{\text{purple}}`` for the average of sampled function values.
+Colours in formulas and figures: ``\textcolor{#EE7733}{\text{orange}}`` for quantities computed from random samples, which is different every time you run; ``\textcolor{#4477AA}{\text{blue}}`` for exact quantities; ``\textcolor{#228833}{\text{green}}`` for the size of the domain; ``\textcolor{#AA3377}{\text{purple}}`` for the average of sampled function values.
 """
 
 # ╔═╡ 914e8d27-fdbd-55dd-8c6c-691e0c7c374f
@@ -52,7 +52,7 @@ A Monte Carlo method computes a deterministic quantity from random numbers. It i
 2. **Sampling:** generating samples from a prescribed probability distribution (Chapter 6);
 3. **Optimisation:** finding the minimum of a function (Chapter 7).
 
-The methods were developed at Los Alamos in the 1940s by S. Ulam, J. von Neumann and N. Metropolis. All the above tasks depends on this principle: the average of many independent random samples approaches an expectation. This tutorial develops towards that, the Monte Carlo estimator ``\theta_N``.
+The methods were developed at Los Alamos in the 1940s by S. Ulam, J. von Neumann and N. Metropolis. All the above tasks depend on this principle: the average of many independent random samples approaches an expectation. This tutorial develops towards that, the Monte Carlo estimator ``\theta_N``.
 """
 
 # ╔═╡ 147c75b8-e586-5bbf-a052-b2f8e1353a4d
@@ -220,18 +220,18 @@ In ``d`` dimensions the grid needs points along every axis, and it must combine 
 - 10 points per axis in 6 dimensions: ``10^6`` points, one million;
 - 10 points per axis in 20 dimensions: ``10^{20}`` points, about 3000 years of computing at ``10^9`` evaluations per second.
 
-Random points do not have this problem. Their error ``\sigma_W/\sqrt{N}`` depends on the number of points ``N``, not on the number of axes.
+Random points do not have this problem. Their error ``\sigma_f/\sqrt{N}`` depends on the number of points ``N``, not on the number of axes.
 
-Figure 6.2 makes this concrete. For the integral of ``e^{-|x|^2}`` over the cube ``[0, 1]^d``, it shows how many evaluations each method needs to reach an accuracy of 1 %. For ``d \le 4`` the grid needs fewer; from ``d = 5`` on, random points need fewer, and the gap grows with every additional dimension.
+Figure 6.2 makes this concrete. For the integral of ``e^{-|x|^2}`` over the cube ``[0, 1]^d``, it shows how many evaluations each method needs to reach an accuracy of 1 %. For ``d \le 5`` the grid needs fewer; from ``d = 6`` on, random points need fewer, and the gap grows with every additional dimension.
 """
 
 # ╔═╡ 3f3b70c6-53aa-522f-8a26-93f25114764a
 md"""
 ## 7. Outlook (what we will see in next classes based on this tutorial)
 
-The following chapters build on this tutorial: the estimator ``\theta_N`` with its standard deviation ``\sigma_W/\sqrt{N}``, and the assumption of independent samples.
+The following chapters build on this tutorial: the estimator ``\theta_N`` with its standard deviation ``\sigma_f/\sqrt{N}``, and the assumption of independent samples.
 
-- **Variance reduction (Chapter 5).** Importance sampling reduces the error without increasing ``N``. Antithetic variates and Rao–Blackwellisation are further methods.
+- **Variance reduction (Chapter 5).** Importance sampling reduces the error without increasing ``N``. Antithetic variates and Rao–Blackwellization are further methods.
 - **Sampling (Chapter 6).** Importance sampling requires a density ``q`` that resembles ``f`` and can be sampled directly. In many dimensions such a density is rarely available (Section 6), and the normalising constant of the target distribution is often unknown. Markov chain Monte Carlo constructs a Markov chain whose stationary distribution (Tutorial 03) is the target distribution, and uses its states as samples in ``\theta_N``. These samples are dependent, so the variance (9) must be revised.
 - **Optimisation (Chapter 7).** Stochastic search, simulated annealing and evolution strategies use random points to search for the minimum of a function.
 - **Stochastic processes (Chapters 8 to 11).** Expectations over simulated paths of random walks, stochastic differential equations and reaction networks are again computed with ``\theta_N``.
@@ -252,11 +252,11 @@ md"""
 
     **(4) Strong law** ``\quad P(\lim_{N\to\infty} \textcolor{#EE7733}{\bar X_N} = \textcolor{#4477AA}{\mu}) = 1``
 
-    **(5) An integral as an expectation** ``\quad \textcolor{#4477AA}{F} = E_q[f(X)/q(X)]``, ``X \sim q``
+    **(7) An integral as an expectation** ``\quad \textcolor{#4477AA}{F} = E_q[f(X)/q(X)]``, ``X \sim q``
 
-    **(6) Monte Carlo estimator** ``\quad \textcolor{#EE7733}{\theta_N} = \frac{1}{N}\sum_{i=1}^N \frac{f(x_i)}{q(x_i)}``, ``x_i \sim q``
+    **(8) Monte Carlo estimator** ``\quad \textcolor{#EE7733}{\theta_N} = \frac{1}{N}\sum_{i=1}^N \frac{f(x_i)}{q(x_i)}``, ``x_i \sim q``
 
-    **(7) Variance** ``\quad \mathrm{Var}[\textcolor{#EE7733}{\theta_N}] = \frac{1}{N}\,\mathrm{Var}_q[f(X)/q(X)]``; standard deviation ``\sigma_W/\sqrt{N}``
+    **(9) Variance** ``\quad \mathrm{Var}[\textcolor{#EE7733}{\theta_N}] = \frac{1}{N}\,\mathrm{Var}_q[f(X)/q(X)]``; standard deviation ``\sigma_f/\sqrt{N}``
 
 !!! warning "Sources of error"
     - **Random error:** decreases as ``1/\sqrt{N}``, by (9).
@@ -1048,7 +1048,7 @@ $(pseudo(["N_inside ← 0", "for i = 1, …, N", "    draw a point xᵢ uniforml
 widget("area"; region = "koch", N = 10_000, caption = md"**Figure 2.1.** Left: a region (blue) in its box (green). Points are drawn uniformly in the box, one at a time. A point inside the region is orange; a point outside is red. Right: the estimate (1) after each point, on a logarithmic axis for ``n``. Each run uses new random numbers.")
 
 # ╔═╡ dddd9d65-0556-5dfa-8f37-ed9dc01b63bb
-widget("lln"; region = "koch", caption = md"**Figure 3.1.** Thirty independent repetitions of the computation of Figure 2.1, each with ``N = 100\,000`` points. Left (weak law): all thirty runs and the band reference value ``\pm\,\varepsilon`` (blue). The weak law (3) states that, for every fixed ``\varepsilon``, the probability of a red dot tends to zero as ``n`` grows. Right (strong law): the first run alone. The strong law (4) states that, with probability one, the run converges to the reference value (blue line).")
+widget("lln"; region = "koch", caption = md"**Figure 3.1.** Thirty independent repetitions of the computation of Figure 2.1, each with ``N = 100\,000`` points. Left (weak law): all thirty runs and the band of width ``\pm\,\varepsilon`` around the reference value (blue). The weak law (3) states that, for every fixed ``\varepsilon``, the probability of a red dot tends to zero as ``n`` grows. Right (strong law): the first run alone. The strong law (4) states that, with probability one, the run converges to the reference value (blue line).")
 
 # ╔═╡ d4a6bc2a-8306-52c7-a4f1-a2d60e89cc07
 widget("steps"; step = 1, caption = md"**Figure 4.1.** The integral ``F = \int_0^{15} x^3/(e^x - 1)\,dx`` computed in three methods; select a method above the figure. Method 1: points uniform in the box (green). Method 2: each sample contributes the height ``f(x_i)`` (purple line, orange dot); the purple horizontal line is the average height ``\langle f \rangle`` of the samples, the dashed blue line the exact average height. Method 3: samples drawn from a density ``q`` (green, scaled to the height of the plot). Right: the estimate after ``n`` samples; in method 3, grey shows uniform samples for comparison.")
@@ -1057,7 +1057,7 @@ widget("steps"; step = 1, caption = md"**Figure 4.1.** The integral ``F = \int_0
 md"""
 ### 4.2 The Monte Carlo estimator
 
-The Section 4 can be summarized into one formula. **Every integral can be computed in this way**: write it as an average of ``f(x_i)/q(x_i)`` over samples ``x_i`` drawn from a density ``q``. This is the central result of this tutorial.
+Section 4 can be summarized into one formula. **Every integral can be computed in this way**: write it as an average of ``f(x_i)/q(x_i)`` over samples ``x_i`` drawn from a density ``q``. This is the central result of this tutorial.
 
 !!! info "The Monte Carlo estimator"
     Let ``F = \int f(x)\,dx`` be any integral, in one or in many dimensions, and let ``q`` be a density with ``q(x) > 0`` wherever ``f(x) \neq 0``. Draw ``x_1, \dots, x_N`` independently from ``q``.
@@ -1073,7 +1073,7 @@ The Section 4 can be summarized into one formula. **Every integral can be comput
 
     **(9) Variance of the estimator**
     ```math
-    \mathrm{Var}[\textcolor{#EE7733}{\theta_N}] = \frac{\sigma_W^2}{N}, \qquad \sigma_W^2 = \mathrm{Var}_q\!\left[\frac{f(X)}{q(X)}\right], \qquad \text{standard deviation} = \frac{\sigma_W}{\sqrt{N}} .
+    \mathrm{Var}[\textcolor{#EE7733}{\theta_N}] = \frac{\sigma_f^2}{N}, \qquad \sigma_f^2 = \mathrm{Var}_q\!\left[\frac{f(X)}{q(X)}\right], \qquad \text{standard deviation} = \frac{\sigma_f}{\sqrt{N}} .
     ```
     The variance is small when ``f/q`` is nearly constant, that is, when ``q`` follows the shape of ``f``.
 
@@ -1094,7 +1094,7 @@ widget("spread"; example = "planck", caption = md"**Figure 5.3.** Left: the inte
 md"""
 ## 6. (Optional) Many dimensions
 
-The estimator (8) and its variance (9) contain no reference to the dimension of the domain. A sample ``x_i`` may have one coordinate or one hundred; the code is the same, and the standard deviation ``\sigma_W/\sqrt{N}`` decreases with ``N`` at the same rate in every dimension. The dimension can enter only through ``\sigma_W``.
+The estimator (8) and its variance (9) contain no reference to the dimension of the domain. A sample ``x_i`` may have one coordinate or one hundred; the code is the same, and the standard deviation ``\sigma_f/\sqrt{N}`` decreases with ``N`` at the same rate in every dimension. The dimension can enter only through ``\sigma_f``.
 
 ### 6.1 The volume of a ball in ``d`` dimensions
 
@@ -1248,7 +1248,7 @@ written(md"Set ``N = 100\,000`` and increase ``d`` from 2 to 20, playing the fig
 # ╔═╡ 43a4fa42-d1a0-4c3e-8374-e652de35d2ee
 mcq(md"Which statement explains the failure for large ``d``?",
 	md"Monte Carlo integration does not work in high dimensions." => md"The method and its error formula are the same in every dimension. The failure comes from this particular choice of samples.",
-	md"The terms ``W_i`` are ``2^d`` or 0, and ``2^d`` is obtained only with the tiny probability ``p``. The ratio ``\sigma_W/F`` grows like ``1/\sqrt{p}``, so far more samples are needed." => md"The uniform density on the cube is a poor density ``q`` for this integrand: almost all samples fall where ``f = 0``. As in Section 4.1, the cure is a density concentrated where ``f`` is non-zero.",
+	md"The terms ``W_i`` are ``2^d`` or 0, and ``2^d`` is obtained only with the tiny probability ``p``. The ratio ``\sigma_f/F`` grows like ``1/\sqrt{p}``, so far more samples are needed." => md"The uniform density on the cube is a poor density ``q`` for this integrand: almost all samples fall where ``f = 0``. As in Section 4.1, the cure is a density concentrated where ``f`` is non-zero.",
 	md"The random numbers are not independent in high dimensions." => md"The coordinates are drawn independently in every dimension.";
 	correct = 2, head = "Question 6.4")
 
@@ -1258,31 +1258,31 @@ written(md"Which theorem guarantees that a Monte Carlo estimator converges as ``
 
 # ╔═╡ c9482daf-36a6-507a-9476-a6fb91b42856
 written(md"Two runs of the same Monte Carlo program give different results. Explain why. How can the accuracy of a result be judged?",
-	md"The estimate is a function of random samples and therefore a random variable; different random numbers give different values. The same result is obtained only with the same sequence of random numbers. The accuracy is described by the standard deviation ``\sigma_W/\sqrt{N}`` of the estimate, formula (9); in practice, ``\sigma_W`` is estimated from the same samples."; head = "Practice question 3")
+	md"The estimate is a function of random samples and therefore a random variable; different random numbers give different values. The same result is obtained only with the same sequence of random numbers. The accuracy is described by the standard deviation ``\sigma_f/\sqrt{N}`` of the estimate, formula (9); in practice, ``\sigma_f`` is estimated from the same samples."; head = "Practice question 2")
 
 # ╔═╡ 58da44d2-ec4e-57a7-aad4-ec9cbe334242
 written(md"Write ``F = \int_a^b f(x)\,dx`` as an expectation with respect to a uniform random variable, state the Monte Carlo estimator ``\theta_N``, and explain the factor ``b - a``.",
-	md"``F = \int_a^b f(x)\,\frac{b - a}{b - a}\,dx = (b - a)\,E[f(X)]`` with ``X \sim \mathcal{U}(a, b)``, whose density is ``1/(b - a)``. Estimator: ``\theta_N = \frac{b - a}{N}\sum_{i=1}^N f(x_i)`` with independent ``x_i \sim \mathcal{U}(a, b)``. The factor ``b - a`` is the reciprocal of the uniform density; the expectation is the average height of ``f``, and the integral is width times average height."; head = "Practice question 4")
+	md"``F = \int_a^b f(x)\,\frac{b - a}{b - a}\,dx = (b - a)\,E[f(X)]`` with ``X \sim \mathcal{U}(a, b)``, whose density is ``1/(b - a)``. Estimator: ``\theta_N = \frac{b - a}{N}\sum_{i=1}^N f(x_i)`` with independent ``x_i \sim \mathcal{U}(a, b)``. The factor ``b - a`` is the reciprocal of the uniform density; the expectation is the average height of ``f``, and the integral is width times average height."; head = "Practice question 3")
 
 # ╔═╡ 763e8d8d-0c01-5bdd-9d6d-f2485d8bb579
 numq(md"Compute analytically the variance of the Monte Carlo estimator of ``\int_0^1 x^3\,dx`` with ``N`` samples from ``\mathcal{U}(0, 1)``. Enter ``N \cdot \mathrm{Var}[\theta_N]``.", 9 / 112; rtol = 0.01,
-	why = md"``\mathrm{Var}[\theta_N] = \frac1N \mathrm{Var}[X^3] = \frac1N\big(E[X^6] - E[X^3]^2\big) = \frac1N\big(\tfrac17 - \tfrac1{16}\big) = \frac{9}{112\,N} \approx \frac{0.0804}{N}``.", head = "Practice question 5")
+	why = md"``\mathrm{Var}[\theta_N] = \frac1N \mathrm{Var}[X^3] = \frac1N\big(E[X^6] - E[X^3]^2\big) = \frac1N\big(\tfrac17 - \tfrac1{16}\big) = \frac{9}{112\,N} \approx \frac{0.0804}{N}``.", head = "Practice question 4")
 
 # ╔═╡ 40a262f1-7b89-5762-9276-ee27d3495981
 numq(md"Compute analytically the variance of the importance sampling estimator of ``\int_0^1 x^3\,dx`` with the density ``q(x) = 2x`` on ``[0, 1]``. Enter ``N \cdot \mathrm{Var}[\theta_N]``.", 1 / 48; rtol = 0.01,
-	why = md"The ratios are ``f/q = x^3/(2x) = x^2/2``. ``E_q[X^2/2] = \int_0^1 \tfrac{x^2}{2}\,2x\,dx = \tfrac14`` (the integral) and ``E_q[X^4/4] = \int_0^1 \tfrac{x^4}{4}\,2x\,dx = \tfrac1{12}``. Hence ``\mathrm{Var}[\theta_N] = \frac1N\big(\tfrac1{12} - \tfrac1{16}\big) = \frac{1}{48\,N} \approx \frac{0.0208}{N}``, about four times less than with uniform samples. Compare with Figure 5.3.", head = "Practice question 6")
+	why = md"The ratios are ``f/q = x^3/(2x) = x^2/2``. ``E_q[X^2/2] = \int_0^1 \tfrac{x^2}{2}\,2x\,dx = \tfrac14`` (the integral) and ``E_q[X^4/4] = \int_0^1 \tfrac{x^4}{4}\,2x\,dx = \tfrac1{12}``. Hence ``\mathrm{Var}[\theta_N] = \frac1N\big(\tfrac1{12} - \tfrac1{16}\big) = \frac{1}{48\,N} \approx \frac{0.0208}{N}``, about four times less than with uniform samples. Compare with Figure 5.3.", head = "Practice question 5")
 
 # ╔═╡ dcbb81fb-2171-5b81-b3fd-c7f9cfa05084
-numq(md"Repeat Practice question 6 with the density ``q(x) = 3x^2``. Enter ``N \cdot \mathrm{Var}[\theta_N]``.", 1 / 240; rtol = 0.01,
-	why = md"Ratios ``x^3/(3x^2) = x/3``. ``E_q[X^2/9] = \int_0^1 \tfrac{x^2}{9}\,3x^2\,dx = \tfrac1{15}``, so ``\mathrm{Var}[\theta_N] = \frac1N\big(\tfrac1{15} - \tfrac1{16}\big) = \frac{1}{240\,N}``. The closer ``q`` follows the shape of ``x^3``, the smaller the variance.", head = "Practice question 7")
+numq(md"Repeat Practice question 5 with the density ``q(x) = 3x^2``. Enter ``N \cdot \mathrm{Var}[\theta_N]``.", 1 / 240; rtol = 0.01,
+	why = md"Ratios ``x^3/(3x^2) = x/3``. ``E_q[X^2/9] = \int_0^1 \tfrac{x^2}{9}\,3x^2\,dx = \tfrac1{15}``, so ``\mathrm{Var}[\theta_N] = \frac1N\big(\tfrac1{15} - \tfrac1{16}\big) = \frac{1}{240\,N}``. The closer ``q`` follows the shape of ``x^3``, the smaller the variance.", head = "Practice question 6")
 
 # ╔═╡ 51da200e-90ea-514f-96f3-d6f56f637fa6
 numq(md"The integral ``\int_0^2 x\,dx`` is estimated with ``N = 100`` uniform samples. Compute ``\mathrm{Var}[\theta_N]``. (For ``X \sim \mathcal{U}(0, 2)``: ``\mathrm{Var}[X] = 1/3``.)", 4 / 300; rtol = 0.01,
-	why = md"``(b - a)^2\,\mathrm{Var}[f(X)]/N = 4 \cdot \tfrac13/100 \approx 0.0133``.", head = "Practice question 9")
+	why = md"``(b - a)^2\,\mathrm{Var}[f(X)]/N = 4 \cdot \tfrac13/100 \approx 0.0133``.", head = "Practice question 7")
 
 # ╔═╡ a97982ac-d671-55a4-addd-b30e0ac92869
 written(md"How does the standard deviation of a Monte Carlo estimator depend on ``N``? How many more samples are needed to reduce it tenfold?",
-	md"It is ``\sigma_W/\sqrt{N}``, because the variance of the mean of ``N`` independent terms is ``\sigma_W^2/N``. A tenfold reduction requires ``10^2 = 100`` times as many samples."; head = "Practice question 11")
+	md"It is ``\sigma_f/\sqrt{N}``, because the variance of the mean of ``N`` independent terms is ``\sigma_f^2/N``. A tenfold reduction requires ``10^2 = 100`` times as many samples."; head = "Practice question 8")
 
 # ╔═╡ c1018e1c-a526-52f9-a47b-85876b168b1d
 written(md"Write pseudocode that estimates ``\int_\Omega f(x)\,d^dx`` over a box ``\Omega`` of volume ``V`` from ``N`` uniform samples.",
@@ -1292,7 +1292,7 @@ written(md"Write pseudocode that estimates ``\int_\Omega f(x)\,d^dx`` over a box
 	    draw xᵢ uniformly in Ω
 	    wᵢ ← V · f(xᵢ)
 	return θ = (w₁ + … + w_N) / N
-	```"""; head = "Practice question 13")
+	```"""; head = "Practice question 9")
 
 # ╔═╡ 953e8156-465b-5a44-b160-ca8a2fc211a5
 written(md"Write pseudocode for the importance sampling estimator of ``E_p[h(X)]`` with a density ``q``.",
@@ -1302,19 +1302,19 @@ written(md"Write pseudocode for the importance sampling estimator of ``E_p[h(X)]
 	    draw xᵢ from q
 	    wᵢ ← h(xᵢ) · p(xᵢ) / q(xᵢ)
 	return (w₁ + … + w_N) / N
-	```"""; head = "Practice question 14")
+	```"""; head = "Practice question 10")
 
 # ╔═╡ ce990074-5623-56e8-8d28-4faf8e4e5bcc
 written(md"Which condition must the density ``q`` satisfy in importance sampling, and what happens if it is violated?",
-	md"``q(x) > 0`` wherever ``f(x) \neq 0``. If ``q`` vanishes on a part of the domain where ``f`` does not, that part is never sampled and its contribution is missing. The estimator is then biased and converges to a wrong value."; head = "Practice question 15")
+	md"``q(x) > 0`` wherever ``f(x) \neq 0``. If ``q`` vanishes on a part of the domain where ``f`` does not, that part is never sampled and its contribution is missing. The estimator is then biased and converges to a wrong value."; head = "Practice question 11")
 
 # ╔═╡ 49dd0986-6aaf-5417-a8c1-ed4588e2c252
 written(md"Explain why importance sampling can increase the variance compared with uniform sampling, and give an example.",
-	md"The variance is ``\mathrm{Var}_q[f/q]/N``. If ``q`` is much smaller than ``|f|`` in some region, samples there are rare but receive very large ratios ``f/q``, which dominate the average. Example: for ``f(x) = x^3/(e^x - 1)``, a normal density with mean 2.8 and standard deviation 1 decays faster than ``f`` for large ``x`` (Figures 4.1 and 5.3)."; head = "Practice question 16")
+	md"The variance is ``\mathrm{Var}_q[f/q]/N``. If ``q`` is much smaller than ``|f|`` in some region, samples there are rare but receive very large ratios ``f/q``, which dominate the average. Example: for ``f(x) = x^3/(e^x - 1)``, a normal density with mean 2.8 and standard deviation 1 decays faster than ``f`` for large ``x`` (Figures 4.1 and 5.3)."; head = "Practice question 12")
 
 # ╔═╡ 23fe1871-9f5e-50a9-9acb-c1876cc62572
 written(md"A Monte Carlo result can differ from the exact value for two different reasons. Name both and state which of them decreases as ``N`` grows.",
-	md"(1) The random error, caused by the finite number of samples; it decreases as ``1/\sqrt{N}`` by (9). (2) A systematic error, for example from a density ``q`` that vanishes where ``f`` does not, from an inexact inside test, or from dependent samples. It does not decrease with ``N`` and the scatter of the estimates does not reveal it."; head = "Practice question 18")
+	md"(1) The random error, caused by the finite number of samples; it decreases as ``1/\sqrt{N}`` by (9). (2) A systematic error, for example from a density ``q`` that vanishes where ``f`` does not, from an inexact inside test, or from dependent samples. It does not decrease with ``N`` and the scatter of the estimates does not reveal it."; head = "Practice question 13")
 
 # ╔═╡ 1cda5c3f-4511-589e-a4ea-27f32a05d57d
 # Figure 5.2: the regions of Figure 2.1 in Julia, and the standard deviation of the estimate (1) against N
@@ -1403,9 +1403,9 @@ which is formula (9). For uniform samples on ``(a, b)``, ``W = (b - a) f(X)`` an
 Two quantities determine the error:
 
 - the number of samples, through ``1/\sqrt{N}``: halving the error requires four times as many samples, and each additional correct digit requires one hundred times as many;
-- the variation of the terms ``W = f/q``, through ``\sigma_W``: the more nearly constant ``f/q`` is, the smaller the error.
+- the variation of the terms ``W = f/q``, through ``\sigma_f``: the more nearly constant ``f/q`` is, the smaller the error.
 
-Figure 5.2 compares the standard deviation ``\sigma_W/\sqrt{N}`` with the spread measured from repeated computations.
+Figure 5.2 compares the standard deviation ``\sigma_f/\sqrt{N}`` with the spread measured from repeated computations.
 
 Region $(@bind s5_shape Select(first.(SHAPES))) ``\qquad`` $(@bind s5_seed Seed(0; label = "New runs"))
 """
